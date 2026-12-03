@@ -1,14 +1,14 @@
 #include<iostream>
 #include<cstdlib>
 using namespace std;
-void boarders(char name[50],bool shown[50]){
+void Secret_display(char word[50],bool shown[50]){
 	for( int i=0; i<50;i++){
-		if(name[i]==0){
+		if(word[i]==0){
 	
 			break;
 		}
 		if(shown[i]== true){
-			cout<<name[i];
+			cout<<word[i];
 	    }
 	else{
 	cout<<"_ ";
@@ -43,9 +43,9 @@ void drawnman(int wrong){
 	if(wrong>=8) cout<<"\\"; else cout<<" ";
 	cout<<endl;
 	} 
-	bool hasWon(char name[50], bool shown[50]){
+	bool hasWon(char word[50], bool shown[50]){
 	for(int i=0; i<50; i++){
-		if(name[i]==0){
+		if(word[i]==0){
 			break;
 		}
 		if(shown[i]==false){
@@ -61,16 +61,16 @@ int main(){
 	bool shown[50]={false};
 	int wrong=0;
 char guess;
-char name[50];
-cout<<"Enter the word  and ️Make sure the player don't see your word:"<<endl;
-cin.getline(name,50);
+char word[50];
+cout<<"Enter the word  :";
+cin.getline(word,50);
 for(int i=0; i<50; i++){
-	if(name[i]==' '){
+	if(word[i]==' '){
 		shown[i]=true;
 	}
 }
 system("cls");
-boarders(name,shown);
+Secret_display(word,shown);
 cout<<endl;
 
 
@@ -102,10 +102,10 @@ bool found= false;
 cout<<guess;
 
 for(int i=0;i<50;i++){
-	if (name[i]==0){
+	if (word[i]==0){
 		break;
 	}
-if(guess==name[i]){
+if(guess==word[i]){
 	shown[i]=true;
 	found=true; 
 	
@@ -116,7 +116,7 @@ if(found == false){
 
 system("cls");
 
-boarders(name,shown);
+Secret_display(word,shown);
 cout<<endl;
 drawnman(wrong);
 
@@ -128,10 +128,10 @@ for(int k=0; k<=i; k++){
 	
 if(wrong==8){
 cout<<"\n The Man is hanged "<<endl; 
- cout<<"The real  word was:  "<<name;
+ cout<<"The real  word was:  "<<word;
  break;}
  
-if(hasWon(name, shown)){
+if(hasWon(word, shown)){
 	cout<<endl;
 	cout<<"You win!"<<endl;
 	break;
