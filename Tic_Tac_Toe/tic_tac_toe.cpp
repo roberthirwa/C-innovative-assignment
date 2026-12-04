@@ -1,9 +1,34 @@
 
 #include <iostream>
 #include <string>
+#include<cstdlib>
 using namespace std;
 
+// Clears the terminal so only the current board is shown
+void clearScreen() {
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+}
+
+// Prints the game title at the top of the screen
+void printHeader() {
+    cout << "=============================" << endl;
+    cout << "     WELCOME TO TIC TAC TOE  " << endl;
+    cout << "=============================" << endl;
+    cout << " Player 1: X    Player 2: O" << endl << endl;
+}
+
 int main() {
+
+    clearScreen();
+    printHeader();
+    cout << "Take turns choosing a position (1-9)." << endl;
+    cout << "Get three in a row to win. Good luck!" << endl << endl;
+    cout << "Press Enter to start...";
+    cin.get();
 
     char board[3][3] = {
         {'1','2','3'},
@@ -20,7 +45,10 @@ int main() {
 
     for(int i = 0; i < 9; i++) {
 
-        // Print the board
+        // Clear the old board and print the current one
+        clearScreen();
+        printHeader();
+
         cout << "     |     |     " << endl;
         cout << "  " << board[0][0] << "  |  "
              << board[0][1] << "  |  " << board[0][2] << endl;
@@ -121,26 +149,29 @@ int main() {
 
 
     // Display final board
-    cout << "\nFINAL BOARD\n";
+    clearScreen();
+    printHeader();
 
+    cout << "         FINAL BOARD\n\n";
     for(int r = 0; r < 3; r++) {
-        cout << " ";
-        for(int c = 0; c < 3; c++) {
-            cout << board[r][c];
-            if(c < 2) cout << " | ";
-        }
-        cout << endl;
-
-        if(r < 2) cout << "-----------" << endl;
+        cout << "     |     |     " << endl;
+        cout << "  " << board[r][0] << "  |  "
+             << board[r][1] << "  |  " << board[r][2] << endl;
+        cout << (r < 2 ? "_____|_____|_____" : "     |     |     ") << endl;
     }
 
     // Display result
     if(winner != ' ') {
-        cout << "\nPlayer " << winner << " is the winner!" << endl;
+        cout << "\n*****************************" << endl;
+        cout << "  CONGRATULATIONS, PLAYER " << winner << "!" << endl;
+        cout << "      You won the game!" << endl;
+        cout << "*****************************" << endl;
     }
     else {
-        cout << "\nIt's a tie!" << endl;
+        cout << "\nIt's a tie! Well played, both of you." << endl;
     }
+
+    cout << "\nThanks for playing!" << endl;
 
     return 0;
 }
