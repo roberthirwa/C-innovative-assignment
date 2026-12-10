@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Periodical: a newspaper / magazine -->
+  <path d="M10 12h38v40a4 4 0 0 0 4 4H14a4 4 0 0 1-4-4z" fill="#ffffff"/>
+  <path d="M48 22h6v30a3 3 0 0 1-6 0z" fill="#ffffff" opacity=".7"/>
+  <g fill="#000" opacity=".22">
+    <rect x="15" y="18" width="28" height="6" rx="1.5"/>
+    <rect x="15" y="29" width="12" height="11" rx="1.5"/>
+    <rect x="30" y="29" width="13" height="2.5" rx="1.2"/>
+    <rect x="30" y="34" width="13" height="2.5" rx="1.2"/>
+    <rect x="30" y="39" width="9" height="2.5" rx="1.2"/>
+    <rect x="15" y="45" width="28" height="2.5" rx="1.2"/>
+  </g>
+</svg>

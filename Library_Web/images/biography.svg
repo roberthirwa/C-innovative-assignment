@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Biography: a framed portrait -->
+  <rect x="12" y="8" width="40" height="48" rx="5" fill="none" stroke="#ffffff" stroke-width="4"/>
+  <circle cx="32" cy="27" r="8" fill="#ffffff"/>
+  <path d="M18 50c1-9 7-13 14-13s13 4 14 13z" fill="#ffffff"/>
+  <path d="M45 3l1.6 3.4 3.7.5-2.7 2.6.7 3.7-3.3-1.8-3.3 1.8.7-3.7-2.7-2.6 3.7-.5z" fill="#ffffff" opacity=".8"/>
+</svg>

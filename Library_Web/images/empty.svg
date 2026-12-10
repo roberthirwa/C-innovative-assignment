@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Nothing found: an open book with a magnifying glass -->
+  <path d="M32 18c-7-5-15-6-24-5v34c9-1 17 0 24 5z" fill="#eaf2fe" stroke="#2f80ed" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M32 18c7-5 15-6 24-5v34c-9-1-17 0-24 5z" fill="#ffffff" stroke="#2f80ed" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="44" cy="38" r="8" fill="#ffffff" stroke="#1f2937" stroke-width="3"/>
+  <path d="M50 44l7 7" stroke="#1f2937" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+  <!-- Faint X and O pattern that repeats behind the game -->
+  <g fill="none" stroke-width="5" stroke-linecap="round" opacity=".09">
+    <g stroke="#e5484d">
+      <path d="M24 24l18 18M42 24l-18 18"/>
+      <path d="M114 114l18 18M132 114l-18 18"/>
+    </g>
+    <g stroke="#2f80ed">
+      <circle cx="123" cy="33" r="10"/>
+      <circle cx="33" cy="123" r="10"/>
+    </g>
+  </g>
+</svg>

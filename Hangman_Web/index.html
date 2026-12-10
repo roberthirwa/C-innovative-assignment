@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hangman</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <!-- ===== Main game ===== -->
+  <main class="game">
+    <h1 class="title">HANG<span class="red">MAN</span></h1>
+    <div class="badge" id="modeBadge">PLAY ALONE</div>
+
+    <div class="players">
+      <div class="player" id="card0">
+        <div class="name" id="name0">Player 1</div>
+        <div class="role" id="role0"></div>
+        <div class="score" id="score0">0</div>
+      </div>
+      <div class="player" id="card1">
+        <div class="name" id="name1">Player 2</div>
+        <div class="role" id="role1"></div>
+        <div class="score" id="score1">0</div>
+      </div>
+    </div>
+
+    <div id="status"></div>
+
+    <!-- The hangman drawing. Each "part" appears after one wrong guess (8 in total):
+         1 beam, 2 rope, 3 head, 4 body, 5 left arm, 6 right arm, 7 left leg, 8 right leg -->
+    <svg id="figure" viewBox="0 0 220 260" data-gender="neutral" data-face="normal">
+      <defs>
+        <linearGradient id="woodV" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#80603f"/><stop offset=".45" stop-color="#b08a62"/><stop offset="1" stop-color="#7a5a3a"/>
+        </linearGradient>
+        <linearGradient id="woodH" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#b08a62"/><stop offset="1" stop-color="#7a5a3a"/>
+        </linearGradient>
+      </defs>
+
+      <!-- ground, base and post: always visible -->
+      <ellipse class="ground" cx="105" cy="252" rx="100" ry="6"/>
+      <rect x="14" y="238" width="132" height="12" rx="3" fill="url(#woodH)"/>
+      <rect x="44" y="14" width="14" height="226" rx="2" fill="url(#woodV)"/>
+      <path class="grain" d="M49 40v40M53 105v55M49 180v45M30 244h40M90 243h35"/>
+
+      <!-- 1: top beam with a brace -->
+      <g class="part" data-step="1">
+        <rect x="44" y="12" width="128" height="13" rx="2" fill="url(#woodH)"/>
+        <path d="M58 66 L58 52 L92 25 L108 25 Z" fill="url(#woodV)"/>
+        <path class="grain" d="M66 17h34M118 20h40"/>
+        <circle class="nail" cx="51" cy="18.5" r="2"/>
+        <circle class="nail" cx="62" cy="56" r="1.8"/>
+      </g>
+
+      <!-- 2: rope (goes behind the head) -->
+      <g class="part" data-step="2">
+        <rect class="rope-knot" x="145.5" y="21" width="9" height="9" rx="2.5"/>
+        <path class="rope" d="M150 28 L150 42 Q152 70 158 82"/>
+      </g>
+
+      <!-- 7: left leg / 8: right leg (drawn before the body so clothes cover the hips) -->
+      <g class="part" data-step="7">
+        <line class="pants g-male g-neutral" x1="142" y1="146" x2="140" y2="213"/>
+        <ellipse class="shoe g-male g-neutral" cx="139" cy="219" rx="8" ry="5"/>
+        <line class="leg-skin g-female" x1="143" y1="168" x2="142" y2="217"/>
+        <ellipse class="shoe-f g-female" cx="141.5" cy="221" rx="6" ry="3.5"/>
+      </g>
+      <g class="part" data-step="8">
+        <line class="pants g-male g-neutral" x1="158" y1="146" x2="160" y2="213"/>
+        <ellipse class="shoe g-male g-neutral" cx="161" cy="219" rx="8" ry="5"/>
+        <line class="leg-skin g-female" x1="157" y1="168" x2="158" y2="217"/>
+        <ellipse class="shoe-f g-female" cx="158.5" cy="221" rx="6" ry="3.5"/>
+      </g>
+
+      <!-- 4: body (shirt / dress / hoodie) -->
+      <g class="part" data-step="4">
+        <g class="g-male">
+          <path class="cloth" d="M130 96 Q150 90 170 96 L168 150 L132 150 Z"/>
+          <path class="shade" d="M161 94 Q166 95 170 96 L168 150 L161 150 Z"/>
+          <path class="skin" d="M144 93 L150 101 L156 93 Z"/>
+          <path class="collar" d="M142 92 L150 101 L145 104 L138 95 Z M158 92 L150 101 L155 104 L162 95 Z"/>
+          <circle class="button" cx="150" cy="113" r="1.5"/>
+          <circle class="button" cx="150" cy="125" r="1.5"/>
+          <circle class="button" cx="150" cy="137" r="1.5"/>
+          <rect x="132" y="145" width="36" height="6" fill="#1f2937"/>
+          <rect x="147" y="145.5" width="6" height="5" rx="1" fill="#f5c451"/>
+        </g>
+        <g class="g-female">
+          <path class="cloth" d="M135 96 Q150 90 165 96 L163 124 L137 124 Z"/>
+          <path class="cloth" d="M137 122 L163 122 L182 172 Q150 180 118 172 Z"/>
+          <path class="shade" d="M157 122 L163 122 L182 172 Q172 176 163 177 Z"/>
+          <path class="skin" d="M143 93 Q150 102 157 93 Z"/>
+          <rect class="cloth-dark" x="136" y="119" width="28" height="5" rx="2"/>
+        </g>
+        <g class="g-neutral">
+          <path class="cloth" d="M129 96 Q150 90 171 96 L170 154 L130 154 Z"/>
+          <path class="shade" d="M162 94 Q167 95 171 96 L170 154 L162 154 Z"/>
+          <path class="shade" d="M138 126 h24 l4 18 h-32 z"/>
+          <path class="string" d="M146 96 L145 112 M154 96 L155 112"/>
+          <rect class="cloth-dark" x="130" y="150" width="40" height="5" rx="2"/>
+        </g>
+      </g>
+
+      <!-- 5: left arm / 6: right arm (arm, sleeve, hand) -->
+      <g class="part" data-step="5">
+        <line class="arm-skin" x1="131" y1="100" x2="121" y2="145"/>
+        <line class="sleeve g-male g-neutral" x1="131" y1="99" x2="124" y2="137"/>
+        <line class="sleeve g-female" x1="133" y1="99" x2="130" y2="111"/>
+        <circle class="skin" cx="120.5" cy="149" r="5"/>
+      </g>
+      <g class="part" data-step="6">
+        <line class="arm-skin" x1="169" y1="100" x2="179" y2="145"/>
+        <line class="sleeve g-male g-neutral" x1="169" y1="99" x2="176" y2="137"/>
+        <line class="sleeve g-female" x1="167" y1="99" x2="170" y2="111"/>
+        <circle class="skin" cx="179.5" cy="149" r="5"/>
+      </g>
+
+      <!-- 3: head with neck, hair (or hood) and face -->
+      <g class="part" data-step="3">
+        <path class="hair g-female" d="M133 62 Q131 41 150 41 Q169 41 167 62 L171 104 Q163 103 160 92 L140 92 Q137 103 129 104 Z"/>
+        <path class="hood g-neutral" d="M130 68 Q129 38 150 38 Q171 38 170 68 L168 92 Q150 98 132 92 Z"/>
+        <rect class="skin" x="145" y="78" width="10" height="17" rx="3"/>
+        <ellipse class="skin g-male g-female" cx="135.5" cy="65" rx="3" ry="4.5"/>
+        <ellipse class="skin g-male g-female" cx="164.5" cy="65" rx="3" ry="4.5"/>
+        <ellipse class="skin" cx="150" cy="63" rx="15" ry="18"/>
+        <path class="hair g-male" d="M135 61 Q132 43 150 43 Q168 43 165 61 Q163 51 156 50 Q150 54 143 51 Q137 53 135 61 Z"/>
+        <path class="hair g-female" d="M135 63 Q135 44 150 44 Q165 44 165 63 Q159 50 150 51 Q141 50 135 63 Z"/>
+        <path class="bow g-female" d="M162 49 l8 -7 l1.5 10 z M162 49 l10 3 l-6 7 z"/>
+        <ellipse class="hood-rim g-neutral" cx="150" cy="63" rx="16.5" ry="19.5"/>
+        <path class="hair g-neutral" d="M137 55 Q150 43 163 55 Q156 50 150 52 Q144 50 137 55 Z"/>
+
+        <!-- normal face -->
+        <g class="face-normal">
+          <path class="brow" d="M141 56.5q3.5-2 7 0M152 56.5q3.5-2 7 0"/>
+          <ellipse class="eye" cx="144.5" cy="62" rx="1.8" ry="2.3"/>
+          <ellipse class="eye" cx="155.5" cy="62" rx="1.8" ry="2.3"/>
+          <path class="nose" d="M150 63q-2 5 1 5.5"/>
+          <path class="mouth" d="M146 73q4 2 8 0"/>
+          <circle class="blush" cx="141" cy="69" r="2.5"/>
+          <circle class="blush" cx="159" cy="69" r="2.5"/>
+        </g>
+        <!-- happy face (round won) -->
+        <g class="face-happy">
+          <path class="brow" d="M141 55.5q3.5-2.5 7 0M152 55.5q3.5-2.5 7 0"/>
+          <path class="mouth" d="M142 62q2.5-3 5 0M153 62q2.5-3 5 0"/>
+          <path class="nose" d="M150 63q-2 5 1 5.5"/>
+          <path class="smile" d="M144.5 71q5.5 6 11 0z"/>
+          <circle class="blush" cx="141" cy="69" r="2.8"/>
+          <circle class="blush" cx="159" cy="69" r="2.8"/>
+        </g>
+        <!-- X eyes (round lost) -->
+        <g class="face-dead">
+          <path class="dead-eye" d="M142 59.5l5 5M147 59.5l-5 5M153 59.5l5 5M158 59.5l-5 5"/>
+          <path class="nose" d="M150 63q-2 5 1 5.5"/>
+          <path class="mouth" d="M145.5 75q4.5-4 9 0"/>
+        </g>
+      </g>
+
+      <!-- 2: the noose around the neck (drawn last so it is in front of the neck) -->
+      <g class="part" data-step="2">
+        <ellipse class="rope noose" cx="150" cy="89" rx="7" ry="2.8"/>
+        <circle class="rope-knot" cx="156.5" cy="85.5" r="3"/>
+        <path class="rope-line" d="M154.5 84l4 3"/>
+      </g>
+    </svg>
+
+    <div class="lives">
+      <span id="livesText">Mistakes: 0 / 8</span>
+      <div id="livesDots"></div>
+    </div>
+
+    <div id="word"></div>
+    <div id="hint"></div>
+    <div id="keyboard"></div>
+
+    <div class="actions">
+      <button class="btn" id="nextBtn">New Round</button>
+      <button class="btn light" id="playersBtn">Mode / Players</button>
+      <button class="btn light" id="historyBtn">History</button>
+    </div>
+  </main>
+
+  <!-- ===== Popup: choose mode and players ===== -->
+  <div class="overlay" id="startPopup">
+    <div class="modal">
+      <img class="icon" src="images/logo.svg" alt="Hangman">
+      <h2>Welcome to Hangman</h2>
+      <p>How do you want to play?</p>
+
+      <div class="modes">
+        <button class="mode selected" id="modeSolo">
+          <img class="mode-icon" src="images/book.svg" alt="">Play Alone
+          <small>Words from words.txt</small>
+        </button>
+        <button class="mode" id="modeMulti">
+          <img class="mode-icon" src="images/people.svg" alt="">Two Players
+          <small>One sets, one guesses</small>
+        </button>
+      </div>
+
+      <div class="field">
+        <label for="input0" id="label0">Your name</label>
+        <input id="input0" maxlength="14" placeholder="Player 1">
+        <div class="genders" id="gender0">
+          <button data-g="male">Male</button>
+          <button data-g="female">Female</button>
+          <button data-g="neutral" class="selected">Rather not say</button>
+        </div>
+      </div>
+
+      <div class="field" id="field1">
+        <label for="input1">Player 2 name</label>
+        <input id="input1" maxlength="14" placeholder="Player 2">
+        <div class="genders" id="gender1">
+          <button data-g="male">Male</button>
+          <button data-g="female">Female</button>
+          <button data-g="neutral" class="selected">Rather not say</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="startBtn">Start Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Popup: two players, type the secret word ===== -->
+  <div class="overlay" id="wordPopup">
+    <div class="modal">
+      <img class="icon" src="images/secret.svg" alt="">
+      <h2 id="wordTitle">Choose the secret word</h2>
+      <p id="wordText"></p>
+      <div class="field">
+        <div class="secret-row">
+          <input id="secretInput" type="password" maxlength="20" placeholder="Type the word" autocomplete="off">
+          <button class="btn light small" id="showBtn">Show</button>
+        </div>
+        <div class="field-error" id="wordError"></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="wordBtn">Hide word &amp; start</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Popup: round finished ===== -->
+  <div class="overlay" id="endPopup">
+    <div class="modal">
+      <img class="icon" id="endIcon" src="images/trophy.svg" alt="">
+      <h2 id="endTitle"></h2>
+      <p id="endText"></p>
+      <div class="reveal">The word was <b id="endWord"></b></div>
+      <div class="actions">
+        <button class="btn" id="againBtn">Play Again</button>
+        <button class="btn light" id="changeBtn">Change Mode</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Popup: history ===== -->
+  <div class="overlay" id="historyPopup">
+    <div class="modal wide">
+      <img class="icon" src="images/history.svg" alt="">
+      <h2>Game History</h2>
+      <p id="historyInfo">Saved in history.txt</p>
+      <ul class="history-list" id="historyList"></ul>
+      <div class="actions">
+        <button class="btn" id="closeHistoryBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <canvas id="confetti"></canvas>
+
+</body>
+</html>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Play alone: words come from a word book (words.txt) -->
+  <path d="M32 16c-6-5-15-6-24-5v38c9-1 18 0 24 5z" fill="#2f80ed"/>
+  <path d="M32 16c6-5 15-6 24-5v38c-9-1-18 0-24 5z" fill="#5b9cf2"/>
+  <path d="M32 16v38" stroke="#1f2937" stroke-width="2"/>
+  <text x="20" y="38" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="800"
+        text-anchor="middle" fill="#ffffff">A</text>
+  <text x="44" y="38" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="800"
+        text-anchor="middle" fill="#ffffff">?</text>
+  <circle cx="51" cy="10" r="6" fill="#f5c451"/>
+  <path d="M51 6.5v7M47.5 10h7" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+</svg>

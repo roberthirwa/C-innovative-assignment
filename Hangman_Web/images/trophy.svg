@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Winner trophy -->
+  <g fill="none" stroke="#f5c451" stroke-width="4" stroke-linecap="round">
+    <path d="M20 14h-6a7 7 0 0 0 7 12"/>
+    <path d="M44 14h6a7 7 0 0 1-7 12"/>
+  </g>
+  <path d="M19 9h26v15a13 13 0 0 1-26 0z" fill="#f5c451"/>
+  <path d="M32 15l2 4 4.4.6-3.2 3 .8 4.4-4-2.1-4 2.1.8-4.4-3.2-3 4.4-.6z" fill="#ffffff" fill-opacity=".85"/>
+  <rect x="28.5" y="36" width="7" height="9" fill="#e0a92e"/>
+  <rect x="20" y="45" width="24" height="9" rx="3" fill="#1f2937"/>
+  <rect x="26" y="48" width="12" height="3" rx="1.5" fill="#f5c451"/>
+</svg>

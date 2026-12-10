@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Library Management</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <main class="app">
+
+    <!-- ===== Top bar ===== -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="images/logo.svg" alt="">
+        <div>
+          <h1>LIBRARY</h1>
+          <span>Management System</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn" id="addBookBtn">+ Add Book</button>
+        <button class="btn light" id="addMemberBtn">+ New Member</button>
+      </div>
+    </header>
+
+    <!-- ===== Numbers at a glance ===== -->
+    <section class="stats">
+      <div class="stat"><span class="label">Books</span><span class="value" id="statBooks">0</span></div>
+      <div class="stat green"><span class="label">Available</span><span class="value" id="statAvailable">0</span></div>
+      <div class="stat blue"><span class="label">Borrowed</span><span class="value" id="statBorrowed">0</span></div>
+      <div class="stat"><span class="label">Members</span><span class="value" id="statMembers">0</span></div>
+      <div class="stat red"><span class="label">Fees owed (RWF)</span><span class="value" id="statFees">0</span></div>
+    </section>
+
+    <!-- ===== Tabs ===== -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="books">Books</button>
+      <button class="tab" data-tab="members">Members</button>
+      <button class="tab" data-tab="history">History</button>
+    </nav>
+
+    <!-- Books -->
+    <section class="panel" id="booksTab">
+      <div class="toolbar">
+        <input class="search" id="bookSearch" type="search" placeholder="Search by title, author or ISBN...">
+        <select id="statusFilter">
+          <option value="all">All books</option>
+          <option value="available">Available only</option>
+          <option value="borrowed">Borrowed only</option>
+        </select>
+      </div>
+      <div class="chips" id="genreChips"></div>
+      <div class="book-grid" id="bookGrid"></div>
+    </section>
+
+    <!-- Members -->
+    <section class="panel hidden" id="membersTab">
+      <div class="toolbar">
+        <input class="search" id="memberSearch" type="search" placeholder="Search by name or card number...">
+        <select id="feeFilter">
+          <option value="all">All members</option>
+          <option value="owes">Owes fees</option>
+          <option value="clear">No fees</option>
+        </select>
+      </div>
+      <div class="member-grid" id="memberGrid"></div>
+    </section>
+
+    <!-- History -->
+    <section class="panel hidden" id="historyTab">
+      <div class="toolbar">
+        <input class="search" id="historySearch" type="search" placeholder="Search by book or member...">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Activity</th><th>Book</th><th>Member</th><th>Date</th></tr></thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+
+  <!-- ===== Popup: add a book ===== -->
+  <div class="overlay" id="bookPopup">
+    <form class="modal wide" id="bookForm">
+      <h2>Add a new book</h2>
+      <div class="split">
+        <div class="preview" id="bookPreview"></div>
+        <div>
+          <label>Title <input id="fTitle" maxlength="60" placeholder="e.g. Things Fall Apart" required></label>
+          <label>Author <input id="fAuthor" maxlength="40" placeholder="e.g. Chinua Achebe" required></label>
+          <div class="row">
+            <label>ISBN <input id="fIsbn" maxlength="20" placeholder="e.g. ISBN007" required></label>
+            <label>Year <input id="fYear" type="number" min="1000" placeholder="2024" required></label>
+          </div>
+        </div>
+      </div>
+      <span class="label-text">Genre</span>
+      <div class="genre-picker" id="genrePicker"></div>
+      <div class="form-error" id="bookError"></div>
+      <div class="actions">
+        <button type="button" class="btn light" data-close>Cancel</button>
+        <button type="submit" class="btn">Add Book</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===== Popup: new member ===== -->
+  <div class="overlay" id="memberPopup">
+    <form class="modal" id="memberForm">
+      <img class="icon" src="images/member.svg" alt="">
+      <h2>Register a member</h2>
+      <label>Full name <input id="mName" maxlength="30" placeholder="e.g. Aline Uwase" required></label>
+      <label>Card number <input id="mCard" maxlength="20" required></label>
+      <label>Fees owed now (RWF) <input id="mFees" type="number" min="0" value="0"></label>
+      <div class="form-error" id="memberError"></div>
+      <div class="actions">
+        <button type="button" class="btn light" data-close>Cancel</button>
+        <button type="submit" class="btn">Register</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===== Popup: borrow ===== -->
+  <div class="overlay" id="borrowPopup">
+    <form class="modal" id="borrowForm">
+      <img class="icon" src="images/borrow.svg" alt="">
+      <h2>Borrow a book</h2>
+      <div class="book-line" id="borrowBook"></div>
+      <label>Member
+        <select id="borrowMember" required></select>
+      </label>
+      <div class="hint" id="borrowHint"></div>
+      <label>Date <input id="borrowDate" type="date" required></label>
+      <div class="form-error" id="borrowError"></div>
+      <div class="actions">
+        <button type="button" class="btn light" data-close>Cancel</button>
+        <button type="submit" class="btn">Borrow</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===== Popup: return ===== -->
+  <div class="overlay" id="returnPopup">
+    <form class="modal" id="returnForm">
+      <img class="icon" src="images/return.svg" alt="">
+      <h2>Return a book</h2>
+      <div class="book-line" id="returnBook"></div>
+      <div class="hint" id="returnHint"></div>
+      <label>Date <input id="returnDate" type="date" required></label>
+      <div class="form-error" id="returnError"></div>
+      <div class="actions">
+        <button type="button" class="btn light" data-close>Cancel</button>
+        <button type="submit" class="btn blue">Return</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===== Popup: fees ===== -->
+  <div class="overlay" id="feesPopup">
+    <form class="modal" id="feesForm">
+      <img class="icon" src="images/member.svg" alt="">
+      <h2 id="feesTitle">Update fees</h2>
+      <p id="feesText"></p>
+      <label>New amount (RWF) <input id="feesAmount" type="number" min="0" required></label>
+      <div class="form-error" id="feesError"></div>
+      <div class="actions">
+        <button type="button" class="btn light" data-close>Cancel</button>
+        <button type="button" class="btn light" id="paidBtn">Mark as paid</button>
+        <button type="submit" class="btn">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===== Popup: receipt ===== -->
+  <div class="overlay" id="receiptPopup">
+    <div class="modal">
+      <img class="icon" src="images/receipt.svg" alt="">
+      <h2>Transaction receipt</h2>
+      <dl class="receipt" id="receiptBody"></dl>
+      <div class="actions">
+        <button class="btn" data-close>Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+</body>
+</html>

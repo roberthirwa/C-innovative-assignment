@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tic Tac Toe</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <!-- ===== Main game ===== -->
+  <main class="game">
+    <h1 class="title">TIC <span class="tx">TAC</span> <span class="to">TOE</span></h1>
+    <div class="badge" id="modeBadge">MULTIPLAYER</div>
+
+    <div class="players">
+      <div class="player x" id="cardX">
+        <div class="mark">X</div>
+        <div class="name" id="nameX">Player 1</div>
+        <div class="score" id="scoreX">0</div>
+      </div>
+      <div class="ties">
+        <div class="label">TIES</div>
+        <div class="score" id="scoreTie">0</div>
+      </div>
+      <div class="player o" id="cardO">
+        <div class="mark">O</div>
+        <div class="name" id="nameO">Player 2</div>
+        <div class="score" id="scoreO">0</div>
+      </div>
+    </div>
+
+    <div id="status"></div>
+    <div id="board"></div>
+
+    <div class="actions">
+      <button class="btn" id="newGameBtn">New Game</button>
+      <button class="btn light" id="playersBtn">Mode / Players</button>
+      <button class="btn light" id="historyBtn">History</button>
+    </div>
+  </main>
+
+  <!-- ===== Popup: choose mode ===== -->
+  <div class="overlay" id="startPopup">
+    <div class="modal">
+      <img class="icon" src="images/logo.svg" alt="Tic Tac Toe">
+      <h2>Welcome to Tic Tac Toe</h2>
+      <p>How do you want to play?</p>
+
+      <div class="modes">
+        <button class="mode" id="modeSolo">
+          <img class="mode-icon" src="images/robot.svg" alt="">Play Alone
+          <small>vs Computer (Easy)</small>
+        </button>
+        <button class="mode selected" id="modeMulti">
+          <img class="mode-icon" src="images/people.svg" alt="">Multiplayer
+          <small>2 players, 1 screen</small>
+        </button>
+      </div>
+
+      <div class="field">
+        <label for="inputX"><b class="tx">X</b> <span id="labelX">Player 1 name</span></label>
+        <input id="inputX" maxlength="14" placeholder="Player 1">
+      </div>
+      <div class="field" id="fieldO">
+        <label for="inputO"><b class="to">O</b> Player 2 name</label>
+        <input id="inputO" maxlength="14" placeholder="Player 2">
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="startBtn">Start Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Popup: winner / tie ===== -->
+  <div class="overlay" id="endPopup">
+    <div class="modal">
+      <img class="icon" id="endIcon" src="images/trophy.svg" alt="">
+      <h2 id="endTitle"></h2>
+      <p id="endText"></p>
+      <div class="actions">
+        <button class="btn" id="againBtn">Play Again</button>
+        <button class="btn light" id="changeBtn">Change Mode</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Popup: history ===== -->
+  <div class="overlay" id="historyPopup">
+    <div class="modal wide">
+      <img class="icon" src="images/history.svg" alt="">
+      <h2>Game History</h2>
+      <p id="historyInfo">Saved in history.txt</p>
+      <ul class="history-list" id="historyList"></ul>
+      <div class="actions">
+        <button class="btn" id="closeHistoryBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <canvas id="confetti"></canvas>
+
+</body>
+</html>

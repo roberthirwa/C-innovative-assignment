@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+  <!-- Faint letters that repeat behind the game -->
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="800" opacity=".06">
+    <text x="20" y="50" fill="#e5484d">A</text>
+    <text x="115" y="55" fill="#2f80ed">?</text>
+    <text x="110" y="140" fill="#e5484d">Z</text>
+    <text x="25" y="145" fill="#2f80ed">_</text>
+  </g>
+</svg>

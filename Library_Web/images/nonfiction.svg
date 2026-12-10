@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Nonfiction: a light bulb (knowledge) -->
+  <path d="M32 8a17 17 0 0 0-10 30.8c2 1.6 3 3.6 3 6.2v2h14v-2c0-2.6 1-4.6 3-6.2A17 17 0 0 0 32 8z" fill="#ffffff"/>
+  <rect x="25" y="49" width="14" height="4" rx="2" fill="#ffffff" opacity=".85"/>
+  <rect x="27" y="55" width="10" height="4" rx="2" fill="#ffffff" opacity=".7"/>
+  <path d="M28 40v-9l4 4 4-4v9" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <g stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity=".6">
+    <path d="M6 25h5M53 25h5M11 9l4 4M53 9l-4 4"/>
+  </g>
+</svg>

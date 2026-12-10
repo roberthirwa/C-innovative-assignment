@@ -1,0 +1,404 @@
+/* ===================================================
+   Hangman - styles (light theme, easy on the eyes)
+   =================================================== */
+
+:root {
+  --bg: #f4f6fa;
+  --white: #ffffff;
+  --border: #e3e7ef;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --red: #e5484d;
+  --blue: #2f80ed;
+  --accent: #10b981;    /* green buttons, correct letters */
+  --gold: #f5c451;
+  --wood: #8b6b4a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 0;
+  /* faint letter pattern on top of a soft pink-to-blue gradient */
+  background:
+    url("images/background.svg"),
+    radial-gradient(circle at 15% 15%, #fde8ec 0%, transparent 45%),
+    radial-gradient(circle at 85% 85%, #e3eefe 0%, transparent 50%),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+/* ---------- Game card ---------- */
+.game {
+  width: min(520px, 94vw);
+  padding: 24px 22px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(31, 41, 55, 0.08);
+  text-align: center;
+}
+
+.title {
+  margin: 0 0 6px;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 5px;
+}
+.red { color: var(--red); }
+
+.badge {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 3px 12px;
+  border-radius: 99px;
+  background: #eef2f7;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+/* ---------- Scoreboard ---------- */
+.players {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.player {
+  padding: 8px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  transition: border-color .2s;
+}
+.player.active { border-color: var(--blue); }
+.player .name {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player .role { height: 16px; font-size: 12px; color: var(--muted); }
+.player .score { font-size: 22px; font-weight: 700; }
+
+#status { min-height: 22px; color: var(--muted); }
+#status b { color: var(--text); }
+
+/* ---------- The hangman drawing ---------- */
+#figure {
+  display: block;
+  width: 210px;
+  height: 248px;
+  margin: 6px auto 0;
+  /* colors that change with the guesser's gender */
+  --skin: #f1c7a1;
+  --skin-line: #d9a47c;
+  --hair: #2b2b2b;
+  --cloth: #6b7280;       /* rather not say: gray hoodie */
+  --cloth-dark: #4b5563;
+  --pants: #374151;
+}
+#figure[data-gender="male"]   { --cloth: #2f80ed; --cloth-dark: #1f5fb8; --pants: #1e3a5f; --hair: #3b2a1a; }
+#figure[data-gender="female"] { --cloth: #e5484d; --cloth-dark: #b42318; --hair: #6b3e1f; }
+
+#figure line, #figure path { stroke-linecap: round; stroke-linejoin: round; }
+
+.ground     { fill: #000; opacity: .06; }
+.grain      { fill: none; stroke: #5e4529; stroke-width: 1; opacity: .35; }
+.nail       { fill: #4b5563; }
+.rope       { fill: none; stroke: #c9a66b; stroke-width: 4; }
+.noose      { stroke-width: 2.6; }
+.rope-knot  { fill: #b8925a; }
+.rope-line  { fill: none; stroke: #8f6d3f; stroke-width: 1.2; }
+
+.skin       { fill: var(--skin); stroke: var(--skin-line); stroke-width: 1.2; }
+.arm-skin   { stroke: var(--skin); stroke-width: 8; }
+.leg-skin   { stroke: var(--skin); stroke-width: 7; }
+.hair       { fill: var(--hair); }
+.bow        { fill: #f472b6; }
+.hood       { fill: var(--cloth); }
+.hood-rim   { fill: none; stroke: var(--cloth-dark); stroke-width: 3.5; }
+
+.cloth      { fill: var(--cloth); }
+.cloth-dark { fill: var(--cloth-dark); }
+.shade      { fill: #000; opacity: .12; }
+.sleeve     { stroke: var(--cloth); stroke-width: 12; }
+.collar     { fill: #ffffff; }
+.button     { fill: #ffffff; opacity: .85; }
+.string     { fill: none; stroke: #e5e7eb; stroke-width: 1.6; }
+.pants      { stroke: var(--pants); stroke-width: 14; }
+.shoe       { fill: #1f2937; }
+.shoe-f     { fill: #b42318; }
+
+.eye        { fill: #1f2937; }
+.brow       { fill: none; stroke: var(--hair); stroke-width: 1.6; }
+.nose       { fill: none; stroke: var(--skin-line); stroke-width: 1.3; }
+.mouth      { fill: none; stroke: #8a4b3a; stroke-width: 1.8; }
+.smile      { fill: #8a4b3a; }
+.blush      { fill: #f29b9b; opacity: .45; }
+.dead-eye   { fill: none; stroke: #1f2937; stroke-width: 2; }
+
+/* parts are hidden until a wrong guess shows them */
+.part { opacity: 0; }
+.part.on { opacity: 1; animation: appear .35s ease-out; transform-box: fill-box; transform-origin: center; }
+
+/* show only the drawing that matches the guesser's gender */
+.g-male, .g-female, .g-neutral { display: none; }
+#figure[data-gender="male"]    .g-male,
+#figure[data-gender="female"]  .g-female,
+#figure[data-gender="neutral"] .g-neutral { display: inline; }
+
+/* face: normal while playing, happy when saved, X eyes when lost */
+.face-happy, .face-dead { display: none; }
+#figure[data-face="happy"] .face-normal,
+#figure[data-face="dead"]  .face-normal { display: none; }
+#figure[data-face="happy"] .face-happy,
+#figure[data-face="dead"]  .face-dead { display: inline; }
+
+/* the figure swings from the rope when the round is lost (the beam stays still) */
+#figure.swing .part:not([data-step="1"]) {
+  animation: swing 1.6s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 150px 25px;
+}
+
+/* ---------- Mistakes counter ---------- */
+.lives { margin: 4px 0 12px; font-size: 13px; color: var(--muted); }
+#livesDots { display: flex; justify-content: center; gap: 5px; margin-top: 5px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: #d1fae5; border: 2px solid var(--accent); }
+.dot.lost { background: #fde2e3; border-color: var(--red); }
+
+/* ---------- The word ---------- */
+#word {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+}
+.tile {
+  width: 34px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 4px solid var(--text);
+  font-size: 26px;
+  font-weight: 800;
+}
+.tile.space { border-bottom: none; width: 16px; }
+.tile.new { animation: appear .3s ease-out; color: var(--accent); }
+.tile.missed { color: var(--red); }                    /* letters shown after losing */
+#word.won .tile { animation: glow .9s ease-in-out infinite alternate; color: var(--accent); }
+
+#hint { min-height: 20px; margin: 8px 0 12px; font-size: 13px; color: var(--muted); }
+#hint b { color: var(--blue); }
+
+/* ---------- On-screen keyboard ---------- */
+#keyboard {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 6px;
+}
+.key {
+  height: 40px;
+  border: 2px solid var(--border);
+  border-radius: 9px;
+  background: var(--white);
+  color: var(--text);
+  font: 700 16px "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+}
+.key:hover:enabled { background: #f3f6fb; transform: translateY(-1px); }
+.key:disabled { cursor: default; }
+.key.hit  { background: #d1fae5; border-color: var(--accent); color: #047857; }
+.key.miss { background: #fde2e3; border-color: var(--red); color: #b42318; opacity: .7; }
+
+.game.shake { animation: shake .3s; }
+
+/* ---------- Buttons ---------- */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.btn {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--white);
+  font: 600 15px "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+}
+.btn:hover { filter: brightness(0.95); }
+.btn.light { background: #eef2f7; color: var(--text); }
+.btn.small { padding: 8px 12px; font-size: 13px; }
+
+/* ---------- Small message at the bottom ---------- */
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 120px);
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--white);
+  transition: transform .3s;
+  z-index: 30;
+}
+#toast.show { transform: translate(-50%, 0); }
+#toast.error { background: var(--red); }
+
+/* ---------- Popups ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(31, 41, 55, 0.35);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .25s, visibility .25s;
+  z-index: 20;
+}
+.overlay.open { visibility: visible; opacity: 1; }
+
+.modal {
+  width: min(380px, 92vw);
+  max-height: 94vh;
+  overflow-y: auto;
+  padding: 24px 22px;
+  background: var(--white);
+  border-radius: 18px;
+  box-shadow: 0 20px 50px rgba(31, 41, 55, 0.2);
+  text-align: center;
+  transform: scale(.92);
+  transition: transform .25s;
+}
+.modal.wide { width: min(480px, 92vw); }
+.overlay.open .modal { transform: scale(1); }
+
+.modal .icon { display: block; width: 72px; height: 72px; margin: 0 auto; }
+.modal h2 { margin: 10px 0 6px; font-size: 23px; }
+.modal p { margin: 0 0 14px; color: var(--muted); }
+
+.reveal {
+  margin-bottom: 4px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #f3f6fb;
+  color: var(--muted);
+}
+.reveal b { color: var(--text); letter-spacing: 3px; font-size: 18px; }
+
+/* mode choice */
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.mode {
+  padding: 12px 8px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--text);
+  font: 600 15px "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+}
+.mode-icon { display: block; width: 44px; height: 44px; margin: 0 auto 6px; }
+.mode small { display: block; margin-top: 2px; font-weight: 400; font-size: 12px; color: var(--muted); }
+.mode.selected { border-color: var(--accent); background: #ecfdf5; }
+
+/* name + gender */
+.field { margin-bottom: 14px; text-align: left; }
+.field.hidden { display: none; }
+.field label { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; }
+.field input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 15px;
+  color: var(--text);
+  outline: none;
+}
+.field input:focus { border-color: var(--accent); }
+.field-error { min-height: 18px; margin-top: 6px; font-size: 13px; color: var(--red); }
+
+.genders { display: flex; gap: 6px; margin-top: 6px; }
+.genders button {
+  flex: 1;
+  padding: 7px 4px;
+  border: 2px solid var(--border);
+  border-radius: 99px;
+  background: var(--white);
+  color: var(--text);
+  font: 600 13px "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+}
+.genders button.selected { border-color: var(--blue); background: #eaf2fe; color: var(--blue); }
+
+.secret-row { display: flex; gap: 6px; }
+.secret-row input { letter-spacing: 3px; text-transform: uppercase; }
+
+/* history list */
+.history-list {
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.history-list li {
+  padding: 9px 12px;
+  margin-bottom: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+}
+.history-list .meta { font-size: 12px; color: var(--muted); }
+.history-list .result { font-weight: 600; color: var(--accent); }
+.history-list .result.lost { color: var(--red); }
+.history-empty { color: var(--muted); text-align: center; }
+
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 25; }
+
+/* ---------- Animations ---------- */
+@keyframes appear {
+  from { transform: scale(.6); opacity: 0; }
+  to   { transform: scale(1);  opacity: 1; }
+}
+@keyframes glow {
+  from { text-shadow: 0 0 0 rgba(16, 185, 129, 0); }
+  to   { text-shadow: 0 0 14px rgba(16, 185, 129, .8); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+@keyframes swing {
+  0%, 100% { transform: rotate(4deg); }
+  50%      { transform: rotate(-4deg); }
+}
+
+@media (max-width: 420px) {
+  #keyboard { grid-template-columns: repeat(7, 1fr); }
+}

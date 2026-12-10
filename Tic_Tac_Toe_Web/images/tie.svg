@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Tie: X equals O -->
+  <rect x="2" y="12" width="60" height="40" rx="12" fill="#ffffff" stroke="#e3e7ef" stroke-width="2"/>
+  <path d="M9 24l11 16M20 24l-11 16" stroke="#e5484d" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M27 28h7M27 36h7" stroke="#9aa3b2" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="48.5" cy="32" r="7.5" fill="none" stroke="#2f80ed" stroke-width="4.5"/>
+</svg>

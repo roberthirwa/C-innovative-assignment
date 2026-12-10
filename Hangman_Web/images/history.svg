@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- History: clipboard with past rounds -->
+  <rect x="11" y="10" width="42" height="50" rx="8" fill="#ffffff" stroke="#1f2937" stroke-width="3"/>
+  <rect x="22" y="5" width="20" height="10" rx="4" fill="#10b981"/>
+  <path d="M17 26l3 3 5-6" fill="none" stroke="#10b981" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M17 35l6 6M23 35l-6 6" stroke="#e5484d" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M17 50l3 3 5-6" fill="none" stroke="#10b981" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <g stroke="#cbd2de" stroke-width="3" stroke-linecap="round">
+    <line x1="30" y1="26" x2="46" y2="26"/>
+    <line x1="30" y1="38" x2="42" y2="38"/>
+    <line x1="30" y1="50" x2="46" y2="50"/>
+  </g>
+</svg>
