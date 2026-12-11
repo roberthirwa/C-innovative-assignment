@@ -10,6 +10,10 @@
 //   - Each book remembers WHO borrowed it, so returns are recorded for the right member
 //   - Everything is saved in text files with fstream, so nothing is lost when you close it:
 //       books.txt, patrons.txt, transactions.txt
+//   - SEVERAL LIBRARIES (UR Gikondo, UR Nyarugenge, ... and new ones added from the page).
+//     Each library has its own books, members and history, in its own folder:
+//       libraries.txt              -> the list of libraries (ID|Name)
+//       libraries/LIB1/books.txt   -> books of the first library, and so on
 //
 // Build:  g++ server.cpp -o library.exe -lws2_32
 // Run:    library.exe   then open http://localhost:8082 in your browser
@@ -27,7 +31,9 @@
 using namespace std;
 
 const int PORT = 8082;   // Tic Tac Toe uses 8080, Hangman 8081
-const string BOOKS_FILE = "books.txt";
+const string LIBRARIES_FILE = "libraries.txt";   // one line per library: ID|Name
+const string DATA_FOLDER = "libraries";          // each library gets a folder inside this one
+const string BOOKS_FILE = "books.txt";           // these 3 files are inside each library's folder
 const string PATRONS_FILE = "patrons.txt";
 const string TRANSACTIONS_FILE = "transactions.txt";
 
@@ -182,6 +188,7 @@ public:
 // ---------- Library ----------
 class Library {
 private:
+    string id, name;           // e.g. "LIB1" and "UR Gikondo"
     vector<Book> books;
     vector<Patron> patrons;
     vector<Transaction> transactions;
@@ -199,9 +206,20 @@ private:
     }
 
 public:
-    // ===== fstream: load everything from the text files =====
-    void load() {
-        ifstream bf(BOOKS_FILE);
+    Library(string libraryID, string libraryName) : id(libraryID), name(libraryName) {}
+
+    string getID() const { return id; }
+    string getName() const { return name; }
+    int bookCount() const { return (int)books.size(); }
+    int patronCount() const { return (int)patrons.size(); }
+    bool isEmpty() const { return books.empty() && patrons.empty() && transactions.empty(); }
+
+    // The folder where this library's files are kept, e.g. libraries/LIB1
+    string folder() const { return DATA_FOLDER + "/" + id; }
+
+    // ===== fstream: load everything from the text files in a folder =====
+    void load(const string& dir) {
+        ifstream bf(dir + "/" + BOOKS_FILE);
         string line;
         while (getline(bf, line)) {
             vector<string> f = split(trim(line), '|');   // ISBN|Title|Author|Year|Genre|Borrower
@@ -210,13 +228,13 @@ public:
             if (g < 1 || g > 5) g = 1;
             books.emplace_back(f[0], f[1], f[2], atoi(f[3].c_str()), (Genre)g, f.size() > 5 ? f[5] : "");
         }
-        ifstream pf(PATRONS_FILE);
+        ifstream pf(dir + "/" + PATRONS_FILE);
         while (getline(pf, line)) {
             vector<string> f = split(trim(line), '|');   // Name|Card|Fees
             if (f.size() < 3) continue;
             patrons.emplace_back(f[0], f[1], atoi(f[2].c_str()));
         }
-        ifstream tf(TRANSACTIONS_FILE);
+        ifstream tf(dir + "/" + TRANSACTIONS_FILE);
         while (getline(tf, line)) {
             vector<string> f = split(trim(line), '|');   // ID|OUT or IN|ISBN|Title|Name|Card|dd/mm/yyyy
             if (f.size() < 7) continue;
@@ -227,29 +245,22 @@ public:
                                       f[2], f[3], f[4], f[5], d);
             if (id >= nextID) nextID = id + 1;
         }
-
-        // first run (no files yet, or empty files): start with sample data like main.cpp
-        if (books.empty() && patrons.empty() && transactions.empty()) {
-            addSampleData();
-            save();
-            cout << "No saved data found - added sample books and members." << endl;
-        }
-        cout << "Loaded " << books.size() << " books, " << patrons.size() << " members, "
-             << transactions.size() << " transactions." << endl;
     }
 
     // ===== fstream: save everything (called after every change) =====
     void save() const {
-        ofstream bf(BOOKS_FILE);
+        CreateDirectoryA(DATA_FOLDER.c_str(), nullptr);   // makes the folders if they don't exist yet
+        CreateDirectoryA(folder().c_str(), nullptr);
+        ofstream bf(folder() + "/" + BOOKS_FILE);
         for (const Book& b : books)
             bf << b.getISBN() << '|' << b.getTitle() << '|' << b.getAuthor() << '|'
                << b.getCopyrightDate() << '|' << (int)b.getGenre() << '|' << b.getBorrower() << '\n';
 
-        ofstream pf(PATRONS_FILE);
+        ofstream pf(folder() + "/" + PATRONS_FILE);
         for (const Patron& p : patrons)
             pf << p.getUsername() << '|' << p.getCardNumber() << '|' << p.getOwedFees() << '\n';
 
-        ofstream tf(TRANSACTIONS_FILE);
+        ofstream tf(folder() + "/" + TRANSACTIONS_FILE);
         for (const Transaction& t : transactions)
             tf << t.getID() << '|' << (t.getActivity() == Activity::Checkout ? "OUT" : "IN") << '|'
                << t.getISBN() << '|' << t.getTitle() << '|' << t.getPatronName() << '|'
@@ -337,7 +348,8 @@ public:
     }
 
     // ===== Everything the page needs, as JSON =====
-    string toJson(const string& error, const string& message, int receiptID) const {
+    // librariesList = the list of all libraries (for the library switcher on the page)
+    string toJson(const string& error, const string& message, int receiptID, const string& librariesList) const {
         int available = 0, borrowed = 0, debtors = 0, totalFees = 0;
         for (const Book& b : books) b.isCheckedOut() ? ++borrowed : ++available;
         for (const Patron& p : patrons) if (p.owesFees()) { ++debtors; totalFees += p.getOwedFees(); }
@@ -345,6 +357,8 @@ public:
         stringstream ss;
         ss << "{\"error\":\"" << jsonEscape(error) << "\",\"message\":\"" << jsonEscape(message) << "\""
            << ",\"receipt\":" << receiptID
+           << ",\"library\":\"" << jsonEscape(id) << "\",\"libraryName\":\"" << jsonEscape(name) << "\""
+           << ",\"libraries\":" << librariesList
            << ",\"today\":\"" << today().year << "-" << setfill('0') << setw(2) << today().month
            << "-" << setw(2) << today().day << setfill(' ') << "\""
            << ",\"nextCard\":\"" << nextCardNumber() << "\""
@@ -393,6 +407,77 @@ public:
         return ss.str();
     }
 };
+
+// ------------------------------------------------------------
+// ALL THE LIBRARIES  (UR Gikondo, UR Nyarugenge, ...)
+// ------------------------------------------------------------
+vector<Library> libraries;
+
+void saveLibraryList() {
+    ofstream f(LIBRARIES_FILE);
+    for (const Library& l : libraries) f << l.getID() << '|' << l.getName() << '\n';
+}
+
+void loadLibraries() {
+    ifstream f(LIBRARIES_FILE);
+    string line;
+    while (getline(f, line)) {
+        vector<string> p = split(trim(line), '|');   // ID|Name
+        if (p.size() < 2) continue;
+        libraries.emplace_back(p[0], p[1]);
+        libraries.back().load(libraries.back().folder());
+    }
+    if (!libraries.empty()) return;
+
+    // First run: create the two UR libraries.
+    // Data saved by the old one-library version (books.txt... next to the server) goes to UR Gikondo.
+    libraries.emplace_back("LIB1", "UR Gikondo");
+    libraries.back().load(".");
+    if (libraries.back().isEmpty()) libraries.back().addSampleData();
+    libraries.emplace_back("LIB2", "UR Nyarugenge");   // starts empty
+    for (const Library& l : libraries) l.save();
+    saveLibraryList();
+    cout << "First run: created the libraries UR Gikondo and UR Nyarugenge." << endl;
+}
+
+// The library with this ID, or the first one if the ID is missing or unknown
+Library& findLibrary(const string& id) {
+    for (Library& l : libraries)
+        if (l.getID() == id) return l;
+    return libraries[0];
+}
+
+// Adds a new, empty library. Returns "" on success, or an error message.
+string addLibrary(const string& name, string& newID) {
+    if (name.empty()) return "Please type the library's name.";
+    for (const Library& l : libraries)
+        if (upper(l.getName()) == upper(name)) return "A library called " + l.getName() + " already exists.";
+
+    // first free ID: LIB1, LIB2, LIB3...
+    for (int n = 1; ; n++) {
+        newID = "LIB" + to_string(n);
+        bool used = false;
+        for (const Library& l : libraries) if (l.getID() == newID) used = true;
+        if (!used) break;
+    }
+    libraries.emplace_back(newID, name);
+    libraries.back().save();
+    saveLibraryList();
+    return "";
+}
+
+string librariesJson() {
+    stringstream ss;
+    ss << "[";
+    for (size_t i = 0; i < libraries.size(); i++) {
+        const Library& l = libraries[i];
+        if (i) ss << ",";
+        ss << "{\"id\":\"" << jsonEscape(l.getID()) << "\",\"name\":\"" << jsonEscape(l.getName())
+           << "\",\"books\":" << l.bookCount() << ",\"patrons\":" << l.patronCount() << "}";
+    }
+    ss << "]";
+    return ss.str();
+}
 
 // ------------------------------------------------------------
 // READING VALUES FROM THE URL  e.g. /borrow?isbn=ISBN001&card=CARD001
@@ -468,12 +553,13 @@ int main() {
     }
     listen(server, 10);
 
-    Library library;
-    library.load();
+    loadLibraries();
 
     cout << "Library server running!" << endl;
     cout << "Open http://localhost:" << PORT << " in your browser." << endl;
-    cout << "Data is saved in " << BOOKS_FILE << ", " << PATRONS_FILE << " and " << TRANSACTIONS_FILE << endl;
+    for (const Library& l : libraries)
+        cout << "  " << l.getName() << ": " << l.bookCount() << " books, " << l.patronCount()
+             << " members (saved in " << l.folder() << ")" << endl;
     cout << "(Press Ctrl+C here to stop)" << endl;
 
     while (true) {
@@ -500,6 +586,15 @@ int main() {
         int receipt = 0;
         bool isAction = true;
 
+        // Which library the page is working with: /borrow?lib=LIB2&isbn=...
+        string libID = getParam(path, "lib");
+        if (route == "/addLibrary") {
+            string name = clean(getParam(path, "name"), 40), newID;
+            error = addLibrary(name, newID);
+            if (error.empty()) { libID = newID; message = name + " was added."; }
+        }
+        Library& library = findLibrary(libID);   // (taken after adding, so the list doesn't move under it)
+
         if (route == "/" || route == "/index.html") {
             sendResponse(client, "text/html", readFile("index.html")); isAction = false;
         }
@@ -516,6 +611,9 @@ int main() {
         }
         else if (route == "/data") {
             // nothing to change, just send everything
+        }
+        else if (route == "/addLibrary") {
+            // already done above
         }
         else if (route == "/addBook") {
             string isbn = upper(clean(getParam(path, "isbn"), 20));
@@ -551,7 +649,7 @@ int main() {
         }
 
         if (isAction)
-            sendResponse(client, "application/json", library.toJson(error, message, receipt));
+            sendResponse(client, "application/json", library.toJson(error, message, receipt, librariesJson()));
 
         closesocket(client);
     }

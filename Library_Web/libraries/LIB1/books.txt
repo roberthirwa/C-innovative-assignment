@@ -1,0 +1,7 @@
+ISBN001|Introduction to C++|John Smith|2022|2|
+ISBN002|The Great Adventure|James Brown|2020|1|
+ISBN003|Stories for Everyone|Mary Jones|2021|5|
+ISBN004|Monthly Science Digest|Science Press|2024|3|
+ISBN005|A Life of Courage|Grace Uwase|2019|4|
+ISBN006|The Hidden River|Eric Mugisha|2023|1|
+ISBN324252|ghhghghhg|chinua|2026|3|

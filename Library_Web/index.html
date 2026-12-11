@@ -17,10 +17,12 @@
         <img src="images/logo.svg" alt="">
         <div>
           <h1>LIBRARY</h1>
-          <span>Management System</span>
+          <span id="libraryTitle">Management System</span>
         </div>
       </div>
       <div class="top-actions">
+        <select id="librarySelect" title="Choose a library"></select>
+        <button class="btn light" id="addLibraryBtn">+ New Library</button>
         <button class="btn" id="addBookBtn">+ Add Book</button>
         <button class="btn light" id="addMemberBtn">+ New Member</button>
       </div>
@@ -105,6 +107,21 @@
       <div class="actions">
         <button type="button" class="btn light" data-close>Cancel</button>
         <button type="submit" class="btn">Add Book</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===== Popup: new library ===== -->
+  <div class="overlay" id="libraryPopup">
+    <form class="modal" id="libraryForm">
+      <img class="icon" src="images/logo.svg" alt="">
+      <h2>Add a library</h2>
+      <p>It starts empty, with its own books, members and history.</p>
+      <label>Library name <input id="lName" maxlength="40" placeholder="e.g. UR Huye" required></label>
+      <div class="form-error" id="libraryError"></div>
+      <div class="actions">
+        <button type="button" class="btn light" data-close>Cancel</button>
+        <button type="submit" class="btn">Add Library</button>
       </div>
     </form>
   </div>

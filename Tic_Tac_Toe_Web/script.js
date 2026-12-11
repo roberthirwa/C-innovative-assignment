@@ -317,6 +317,14 @@ $("playersBtn").onclick = openStart;
 $("changeBtn").onclick  = openStart;
 $("historyBtn").onclick = showHistory;
 $("closeHistoryBtn").onclick = () => closePopup("historyPopup");
+$("closeEndBtn").onclick = () => closePopup("endPopup");   // X: hide the popup to look at the finished game
+
+// Esc closes the result or history popup
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  closePopup("endPopup");
+  closePopup("historyPopup");
+});
 ["inputX", "inputO"].forEach(id =>
   $(id).addEventListener("keydown", e => { if (e.key === "Enter") startGame(); })
 );

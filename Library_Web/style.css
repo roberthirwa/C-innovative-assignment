@@ -48,7 +48,8 @@ body {
 .brand img { width: 54px; height: 54px; }
 .brand h1 { margin: 0; font-size: 26px; letter-spacing: 5px; }
 .brand span { color: var(--muted); font-size: 13px; }
-.top-actions { display: flex; gap: 8px; }
+.top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#librarySelect { max-width: 280px; font-weight: 600; }
 
 /* ---------- Stats ---------- */
 .stats {

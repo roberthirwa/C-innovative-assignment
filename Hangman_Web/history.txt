@@ -1,2 +1,7 @@
 2026-12-10 20:16 | Two players | ace chose JAIL, peter guessed | peter won with 6 mistakes
 2026-12-10 20:16 | Two players | peter chose HGH, ace guessed | peter won, ace was hanged
+2026-12-11 08:23 | Solo | ace guessed TANZANIA (Countries) | Won with 6 mistakes
+2026-12-11 08:24 | Solo | ace guessed FOOTBALL (Sports) | Lost
+2026-12-11 08:29 | Solo | ace guessed FUNCTION (Programming) | Lost
+2026-12-11 08:56 | Solo | ace guessed FUNCTION (Programming) | Won with 5 mistakes
+2026-12-11 09:28 | Solo | peter guessed VOLLEYBALL (Sports) | Won with 3 mistakes

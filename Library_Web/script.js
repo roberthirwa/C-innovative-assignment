@@ -19,6 +19,7 @@ let genreFilter = "All";
 let chosenGenre = 1;          // in the "Add a book" popup
 let currentBook = null;       // the book being borrowed or returned
 let currentMember = null;     // the member whose fees are being changed
+let currentLib = localStorage.getItem("library") || "";   // ID of the library shown, e.g. "LIB1"
 
 
 // ---------- Talk to the C++ backend ----------
@@ -33,7 +34,12 @@ async function api(path) {
   try {
     const answer = await res.json();
     if (answer.error === "Unknown request") throw new Error();
-    if (answer.books) { data = answer; renderAll(); }
+    if (answer.books) {
+      data = answer;
+      currentLib = answer.library;              // the server says which library this data is from
+      localStorage.setItem("library", currentLib);
+      renderAll();
+    }
     return answer;
   } catch (e) {
     showToast("The server is an old version. Close it, rebuild and run library.exe.", "error");
@@ -41,9 +47,11 @@ async function api(path) {
   }
 }
 
-// Builds "/borrow?isbn=...&card=..." with the values made safe for a URL
-const query = (route, params) =>
-  route + "?" + Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
+// Builds "/borrow?lib=LIB1&isbn=...&card=..." with the values made safe for a URL.
+// Every request says which library it is for.
+const query = (route, params = {}) =>
+  route + "?" + Object.entries({ lib: currentLib, ...params })
+    .map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
 
 
 // ---------- Book cover picture ----------
@@ -62,6 +70,7 @@ const emptyHTML = text => `<div class="empty"><img src="images/empty.svg" alt=""
 
 // ---------- Draw everything ----------
 function renderAll() {
+  renderLibraries();
   const s = data.stats;
   $("statBooks").textContent = s.books;
   $("statAvailable").textContent = s.available;
@@ -71,6 +80,29 @@ function renderAll() {
   renderBooks();
   renderMembers();
   renderHistory();
+}
+
+// The library switcher at the top
+function renderLibraries() {
+  $("libraryTitle").textContent = data.libraryName;
+  document.title = `${data.libraryName} - Library`;
+  const select = $("librarySelect");
+  select.innerHTML = "";
+  for (const l of data.libraries) {
+    const option = document.createElement("option");
+    option.value = l.id;
+    option.textContent = `${l.name} (${l.books} books, ${l.patrons} members)`;
+    select.appendChild(option);
+  }
+  select.value = data.library;
+}
+
+function switchLibrary(id) {
+  currentLib = id;
+  genreFilter = "All";
+  renderGenreChips();
+  ["bookSearch", "memberSearch", "historySearch"].forEach(box => $(box).value = "");
+  api(query("/data"));
 }
 
 function renderBooks() {
@@ -226,6 +258,7 @@ function showReceipt(id) {
   const t = data.transactions.find(x => x.id === id);
   if (!t) return;
   const rows = [
+    ["Library", data.libraryName],
     ["Transaction ID", t.id],
     ["Activity", t.activity === "Borrowed" ? "CHECK OUT" : "CHECK IN"],
     ["Book", t.title],
@@ -282,6 +315,25 @@ $("bookForm").onsubmit = async e => {
   if (!answer) return;
   if (answer.error) { $("bookError").textContent = answer.error; return; }
   closePopup("bookPopup");
+  showTab("books");
+  showToast(answer.message);
+};
+
+
+// ---------- New library ----------
+function openAddLibrary() {
+  $("libraryForm").reset();
+  $("libraryError").textContent = "";
+  openPopup("libraryPopup");
+  setTimeout(() => $("lName").focus(), 200);
+}
+
+$("libraryForm").onsubmit = async e => {
+  e.preventDefault();
+  const answer = await api(query("/addLibrary", { name: $("lName").value }));
+  if (!answer) return;
+  if (answer.error) { $("libraryError").textContent = answer.error; return; }
+  closePopup("libraryPopup");   // the server switched to the new library
   showTab("books");
   showToast(answer.message);
 };
@@ -364,6 +416,8 @@ document.addEventListener("keydown", e => {
 
 // ---------- Buttons and search boxes ----------
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => showTab(t.dataset.tab));
+$("librarySelect").onchange = e => switchLibrary(e.target.value);
+$("addLibraryBtn").onclick = openAddLibrary;
 $("addBookBtn").onclick = openAddBook;
 $("addMemberBtn").onclick = openAddMember;
 $("fTitle").oninput = updatePreview;
@@ -381,5 +435,5 @@ if (location.protocol === "file:") {
   // the page was double-clicked instead of opened through the C++ server
   showToast("Open http://localhost:8082 in the browser (not the file).", "error");
 } else {
-  api("/data");
+  api(query("/data"));
 }

@@ -224,6 +224,25 @@ body {
 .modal.wide { width: min(460px, 92vw); }
 .overlay.open .modal { transform: scale(1); }
 
+/* X button in the corner of a popup */
+.modal { position: relative; }
+.close-x {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: #f3f6fb;
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.close-x:hover { background: #e5e9f0; color: var(--text); }
+
 .modal .icon { display: block; width: 76px; height: 76px; margin: 0 auto; }
 .modal h2 { margin: 10px 0 6px; font-size: 23px; }
 .modal p { margin: 0 0 16px; color: var(--muted); }

@@ -404,6 +404,14 @@ $("playersBtn").onclick = openStart;
 $("changeBtn").onclick  = openStart;
 $("historyBtn").onclick = showHistory;
 $("closeHistoryBtn").onclick = () => closePopup("historyPopup");
+$("closeEndBtn").onclick = () => closePopup("endPopup");   // X: hide the popup to look at the finished game
+
+// Esc closes the result or history popup
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  closePopup("endPopup");
+  closePopup("historyPopup");
+});
 $("wordBtn").onclick    = submitWord;
 $("showBtn").onclick    = toggleShowWord;
 $("secretInput").addEventListener("keydown", e => { if (e.key === "Enter") submitWord(); });

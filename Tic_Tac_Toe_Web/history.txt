@@ -3,3 +3,8 @@
 2026-12-10 19:38 | Solo (Easy) | You (X) vs Computer (O) | Winner: You (X)
 2026-12-10 19:40 | Multiplayer | Player 1 (X) vs Player 2 (O) | Winner: Player 1 (X)
 2026-12-10 19:45 | Multiplayer | ace (X) vs james (O) | Winner: ace (X)
+2026-12-11 08:07 | Solo (Easy) | ace (X) vs Computer (O) | Winner: ace (X)
+2026-12-11 08:08 | Multiplayer | ace (X) vs robert (O) | Winner: robert (O)
+2026-12-11 09:32 | Solo (Easy) | You (X) vs Computer (O) | Winner: You (X)
+2026-12-11 09:33 | Solo (Easy) | You (X) vs Computer (O) | Winner: You (X)
+2026-12-11 09:33 | Multiplayer | Player 1 (X) vs Player 2 (O) | Tie
